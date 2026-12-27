@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env*.local
+api/data/
+web/.next/
+web/test-results/
+web/playwright-report/
+.DS_Store
+# exam material / old midterm stay out of the repo
+AWT Lab Mid/
+*.docx

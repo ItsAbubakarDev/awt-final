@@ -1,0 +1,30 @@
+# Q4 evidence: structured logging with a correlation ID (pino)
+# Muhammad Abubakar - FA23-BCS-054 - generated 2026-12-27T16:30:46Z
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-054" http://localhost:3000/api/health
+HTTP/1.1 200 OK
+x-correlation-id: exam-FA23-BCS-054
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Sun, 27 Dec 2026 16:30:45 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"ok","uptime":17.487913042,"timestamp":"2026-12-27T16:30:45.925Z","dependencies":{"api":{"status":"up","latencyMs":15}}}
+
+
+# Server log lines for this request (grep exam-FA23-BCS-054). proxy.ts writes the first line;
+# the /api/health Route Handler writes the others. All share the same correlationId.
+{"level":30,"time":"2026-12-27T16:30:45.903Z","service":"cui-booking-web","correlationId":"exam-FA23-BCS-054","method":"GET","path":"/api/health","msg":"request received"}
+{"level":30,"time":"2026-12-27T16:30:45.910Z","service":"cui-booking-web","correlationId":"exam-FA23-BCS-054","msg":"health check started"}
+{"level":30,"time":"2026-12-27T16:30:45.925Z","service":"cui-booking-web","correlationId":"exam-FA23-BCS-054","dependency":"booking-api","status":"up","latencyMs":15,"msg":"dependency check finished"}
+{"level":30,"time":"2026-12-27T16:30:45.925Z","service":"cui-booking-web","correlationId":"exam-FA23-BCS-054","httpStatus":200,"msg":"health check completed"}
+
+# Bonus: the same endpoint with the booking API stopped returns 503
+$ curl -s -w "
+HTTP %{http_code}
+" http://localhost:3000/api/health
+{"status":"degraded","uptime":30.963558542,"timestamp":"2026-12-27T16:30:59.401Z","dependencies":{"api":{"status":"down","error":"fetch failed"}}}
+HTTP 503

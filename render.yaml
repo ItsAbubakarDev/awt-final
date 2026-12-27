@@ -1,0 +1,22 @@
+# Render Blueprint: deploys the Campus Resource Booking API (Express + SQLite) from /api.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: cui-booking-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: DB_FILE
+        value: ./data/booking.db
+      - key: CACHE_TTL_SECONDS
+        value: "60"
