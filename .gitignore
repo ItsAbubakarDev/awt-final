@@ -9,3 +9,6 @@ web/playwright-report/
 # exam material / old midterm stay out of the repo
 AWT Lab Mid/
 *.docx
+
+# private keys
+*.pem

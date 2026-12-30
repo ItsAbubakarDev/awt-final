@@ -5,12 +5,12 @@ Variant 0 (054 → 4 mod 4 = 0): A = **Lab equipment**, B = **Loan**, 409 = **No
 
 | Folder | What | Deployed on |
 |---|---|---|
-| [`api/`](api/) | The midterm API (Express 5, SQLite, JWT), extended with the final-term `/api/v1` contract | Render |
+| [`api/`](api/) | The midterm API (Express 5, SQLite, JWT), extended with the final-term `/api/v1` contract | AWS EC2 (pm2) |
 | [`web/`](web/) | The Next.js 16 frontend (App Router, TypeScript, Tailwind, TanStack Query, NextAuth) | Vercel |
 
 - Live site: _add the Vercel URL_
 - Live health check: _add the Vercel URL_/api/health
-- API: _add the Render URL_/api/v1/health
+- API: http://13.214.111.52:4000/api/v1/health
 
 ## Where each exam requirement lives
 
@@ -52,11 +52,12 @@ Test users: `student1 / pass1234` (student), `staff1 / pass1234` (staff).
 
 ## Deploy
 
-1. **API → Render**: New → Blueprint → select this repo (it reads `render.yaml`, root dir `api/`).
-   Check `https://<service>.onrender.com/api/v1/health`. The free plan sleeps after inactivity and
-   resets the SQLite file on redeploy; the demo data and test users are re-seeded on start.
+1. **API → AWS EC2** (Ubuntu, free tier): Node 22 + build-essential, the `api/` folder with a server-only
+   `.env` (random `JWT_SECRET`), run with `pm2` (restarts on crash and reboot). Security group allows port 4000.
+   The SQLite file lives on the instance disk; demo data and test users are seeded on first start.
+   (`render.yaml` is kept as an alternative Render blueprint.)
 2. **Web → Vercel**: Import the repo, set **Root Directory = `web`**, and add these in
    Project Settings → Environment Variables (not committed):
-   - `API_BASE_URL` = `https://<service>.onrender.com/api/v1`
+   - `API_BASE_URL` = `http://13.214.111.52:4000/api/v1` (called server-side only, so plain HTTP is fine)
    - `NEXTAUTH_SECRET` = output of `openssl rand -base64 32`
    - `NEXTAUTH_URL` = `https://<your-project>.vercel.app`
