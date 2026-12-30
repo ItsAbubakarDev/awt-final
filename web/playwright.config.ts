@@ -8,6 +8,7 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 60_000,
   reporter: [["list"]],
+  workers: 1,
   use: { baseURL: `http://localhost:${WEB_PORT}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [

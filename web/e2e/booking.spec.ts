@@ -7,7 +7,7 @@ test("student1 logs in, requests a loan, and sees it in the list", async ({ page
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdashboard/);
 
-  await page.getByLabel("Username").fill("student1");
+  await page.getByLabel("Username or email").fill("student1");
   await page.getByLabel("Password").fill("pass1234");
   await page.getByRole("button", { name: "Log in" }).click();
 
@@ -27,17 +27,18 @@ test("student1 logs in, requests a loan, and sees it in the list", async ({ page
   await expect(row).toBeVisible();
   await expect(row).toContainText("Arduino Uno R3 Kit");
   await expect(row).toContainText(/#\d+/);
-  await expect(row).toContainText("pending");
+  await expect(row).toContainText("Awaiting staff");
+  await expect(page.getByRole("status").filter({ hasText: "Loan requested" })).toBeVisible();
 
   // 409: asking for more units than exist shows the API's message next to the form, and is rolled back
   await equipment.selectOption({ label: "Arduino Uno R3 Kit (11 available)" });
   await page.getByLabel("Quantity").fill("50");
   await page.getByLabel(/Purpose/).fill("too many");
   await page.getByRole("button", { name: "Request loan" }).click();
-  const form409 = page.getByRole("form", { name: "New loan" });
-  await expect(form409.getByRole("alert")).toContainText("Not enough units left: requested 50");
+  const form = page.getByRole("form", { name: "New loan" });
+  await expect(form.getByRole("alert")).toContainText("Not enough units left: requested 50");
   await expect(page.getByRole("listitem").filter({ hasText: "too many" })).toHaveCount(0);
 
   // Footer on the page
-  await expect(page.getByText("FA23-BCS-054")).toBeVisible();
+  await expect(page.getByTestId("student-credit")).toContainText("FA23-BCS-054");
 });

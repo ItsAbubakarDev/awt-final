@@ -19,12 +19,15 @@ describe("ResourceCard", () => {
     expect(screen.getByRole("heading", { name: "Digital Oscilloscope" })).toBeInTheDocument();
     expect(screen.getByTestId("availability")).toHaveTextContent("2 of 3 available");
     expect(screen.getByRole("link")).toHaveAttribute("href", "/resources/3");
+    expect(screen.getByText("EQ-0003")).toBeInTheDocument();
+    // one cell per unit: 2 free + 1 on loan, described for screen readers
+    expect(screen.getByRole("img", { name: "2 of 3 available (1 on loan)" })).toBeInTheDocument();
   });
 
   it("marks equipment with no units left as unavailable", () => {
     render(<ResourceCard resource={{ ...base, availableQuantity: 0, onLoan: 3 }} />);
     const badge = screen.getByTestId("availability");
     expect(badge).toHaveTextContent("None available");
-    expect(badge).toHaveClass("bg-red-100");
+    expect(badge).toHaveClass("text-danger");
   });
 });

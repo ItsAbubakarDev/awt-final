@@ -38,6 +38,19 @@ export function authRouter({ db }) {
     res.json({ accessToken: signToken(user), user });
   });
 
+  // v1 sign-up: { name, username, email, password, regNo? } -> 201 { accessToken, user }. Role is always student.
+  r.post('/v1-register', (req, res) => {
+    const body = schemas.registerV1.parse(req.body);
+    if (db.prepare('SELECT id FROM users WHERE username = ?').get(body.username)) throw conflict('USERNAME_TAKEN', 'That username is already taken');
+    if (db.prepare('SELECT id FROM users WHERE email = ?').get(body.email)) throw conflict('EMAIL_TAKEN', 'An account with this email already exists');
+    const hash = bcrypt.hashSync(body.password, 10);
+    const info = db
+      .prepare("INSERT INTO users (name,username,email,password_hash,role,reg_no) VALUES (?,?,?,?,'student',?)")
+      .run(body.name, body.username, body.email, hash, body.regNo ?? null);
+    const user = toUser(db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid));
+    res.status(201).json({ accessToken: signToken(user), user });
+  });
+
   r.get('/me', authenticate, (req, res) => {
     const user = toUser(db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id));
     if (!user) throw notFound('User');

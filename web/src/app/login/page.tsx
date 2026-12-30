@@ -1,20 +1,30 @@
-import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
+import AuthShell from "@/components/AuthShell";
 import LoginForm from "./LoginForm";
 
-export const metadata: Metadata = { title: "Log in" };
+// SSG: a static page; the form is a Client Component that signs in through NextAuth.
+export const dynamic = "force-static";
+
+export const metadata: Metadata = {
+  title: "Log in",
+  description: "Log in to CUI Lab Loans to request lab equipment and track your loans.",
+  alternates: { canonical: "/login" },
+};
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto max-w-sm space-y-6 py-6">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
-        <p className="text-ink/60">Use your campus account.</p>
-      </div>
-      <Suspense>
-        <LoginForm />
-      </Suspense>
-      <p className="text-sm text-ink/50">Test users: student1 / pass1234 · staff1 / pass1234</p>
-    </div>
+    <AuthShell
+      title="Log in"
+      intro="Students request and track loans. Lab staff confirm requests and manage the inventory."
+      aside={
+        <p className="mt-8 text-[15px]">
+          New student?{" "}
+          <Link href="/register" className="font-medium text-link underline underline-offset-2">Create an account</Link>
+        </p>
+      }
+    >
+      <LoginForm />
+    </AuthShell>
   );
 }

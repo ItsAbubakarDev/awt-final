@@ -8,6 +8,14 @@ export interface Resource {
   totalQuantity: number;
   availableQuantity: number;
   onLoan: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Category {
+  category: string;
+  count: number;
+  available: number;
 }
 
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
@@ -25,6 +33,9 @@ export interface Booking {
   purpose: string;
   dueDate?: string | null;
   createdAt: string;
+  confirmedAt?: string | null;
+  completedAt?: string | null;
+  cancelledAt?: string | null;
   /** Set only on the temporary row added by an optimistic update. */
   optimistic?: boolean;
 }
@@ -42,4 +53,7 @@ export interface NewBooking {
   equipmentId: number;
   quantity: number;
   purpose: string;
+  dueDate?: string;
 }
+
+export const assetCode = (id: number) => `EQ-${String(id).padStart(4, "0")}`;

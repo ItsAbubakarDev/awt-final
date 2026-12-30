@@ -36,6 +36,13 @@ export function equipmentRouter({ db, cache, events }) {
     res.json({ ...value, count: value.data.length });
   });
 
+  // Category list with counts, for the catalogue filter (cached like the rest of the catalogue).
+  r.get('/categories', async (_req, res) => {
+    const { value } = await cache.wrap('equipment:categories', () =>
+      db.prepare('SELECT category, COUNT(*) AS count, SUM(available_quantity) AS available FROM equipment GROUP BY category ORDER BY category').all());
+    res.json({ data: value });
+  });
+
   r.get('/:id', async (req, res) => {
     const { id } = schemas.idParam.parse(req.params);
     const { value, hit } = await cache.wrap(`equipment:item:${id}`, () => toEquipment(findRow(id)) ?? null);

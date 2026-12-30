@@ -1,5 +1,5 @@
 import "server-only";
-import type { Paginated, Resource } from "./types";
+import type { Category, Paginated, Resource } from "./types";
 
 /** Server-only: the API base URL comes from an environment variable (set in Vercel, never committed). */
 export function apiBase(): string {
@@ -27,13 +27,31 @@ export async function apiFetch<T>(path: string, init: FetchOptions = {}): Promis
   return body as T;
 }
 
-export const RESOURCE_PAGE_SIZE = 6;
+export const RESOURCE_PAGE_SIZE = 9;
+
+export interface ResourceQuery {
+  q?: string;
+  page?: number;
+  category?: string;
+  available?: boolean;
+}
 
 /** SSR use: never cached. */
-export function listResources(q: string, page: number) {
+export function listResources({ q, page = 1, category, available }: ResourceQuery) {
   const params = new URLSearchParams({ page: String(page), limit: String(RESOURCE_PAGE_SIZE) });
   if (q) params.set("q", q);
+  if (category) params.set("category", category);
+  if (available) params.set("available", "true");
   return apiFetch<Paginated<Resource>>(`/resources?${params}`, { cache: "no-store" });
+}
+
+export function listCategories(init: FetchOptions = { cache: "no-store" }) {
+  return apiFetch<{ data: Category[] }>("/resources/categories", init).then((r) => r.data);
+}
+
+/** The whole catalogue (it is small). Used at build time (SSG/ISR pages) and by the sitemap. */
+export function listAllResources(init: FetchOptions) {
+  return apiFetch<Paginated<Resource>>("/resources?limit=100", init).then((r) => r.data);
 }
 
 /** ISR use: cached and revalidated in the background every 60 s. Returns null on 404. */
@@ -47,3 +65,7 @@ export async function getResource(id: string): Promise<Resource | null> {
     throw e;
   }
 }
+
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");

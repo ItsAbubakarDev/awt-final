@@ -35,6 +35,7 @@ export function createApp({ db, cache, events, logger = true }) {
   const v1Login = authRouter(deps);
   app.get('/api/v1/health', (_req, res) => res.json({ status: 'ok', uptime: process.uptime(), time: new Date().toISOString() }));
   app.post('/api/v1/auth/login', (req, res, next) => { req.url = '/v1-login'; v1Login(req, res, next); });
+  app.post('/api/v1/auth/register', (req, res, next) => { req.url = '/v1-register'; v1Login(req, res, next); });
   // Browsing resources is public; write operations still require a staff token (authorize -> 401/403).
   app.use('/api/v1/resources', optionalAuthenticate, equipmentRouter(deps));
   app.use('/api/v1/bookings', authenticate, loansRouter(deps));

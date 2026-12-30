@@ -12,6 +12,14 @@ export const schemas = {
   }),
   login: z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) }),
   // v1 login: { username, password }. "username" may also be an email, so midterm accounts still work.
+  // v1 sign-up: always creates a student account.
+  registerV1: z.object({
+    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80),
+    username: z.string().trim().toLowerCase().regex(/^[a-z0-9_.-]{3,30}$/, 'Username: 3-30 letters, numbers, dots, dashes or underscores'),
+    email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(100),
+    regNo: z.string().trim().toUpperCase().regex(/^[A-Z]{2}\d{2}-[A-Z]{3}-\d{3}$/, 'Registration number looks like FA23-BCS-054').optional().or(z.literal('').transform(() => undefined)),
+  }),
   loginV1: z.object({ username: z.string().trim().toLowerCase().min(1).max(120), password: z.string().min(1) }),
   equipmentCreate: z.object({
     name: z.string().trim().min(2).max(120),

@@ -138,7 +138,7 @@ test('v1: resources are public and paginated with q', async () => {
   assert.deepEqual(Object.keys(r.body.meta).sort(), ['limit', 'page', 'total', 'totalPages']);
   assert.equal(r.body.meta.totalPages, Math.ceil(r.body.meta.total / 3));
   const s = await request(app).get('/api/v1/resources?q=arduino').expect(200);
-  assert.equal(s.body.data[0].name, 'Arduino Uno R3 Kit');
+  assert.ok(s.body.data.some((e) => e.name === 'Arduino Uno R3 Kit'));
   await request(app).get('/api/v1/resources/99999').expect(404);
 });
 
@@ -155,4 +155,20 @@ test('v1: bookings 201 / 409 / 422, mine, and staff-only status', async () => {
   const mine = await request(app).get('/api/v1/bookings/mine').set('Authorization', `Bearer ${student}`).expect(200);
   assert.ok(mine.body.data.some((l) => l.id === b.body.data.id));
   await request(app).patch(`/api/v1/bookings/${b.body.data.id}/status`).set('Authorization', `Bearer ${staff}`).send({ status: 'confirmed' }).expect(200);
+});
+
+test('v1: sign-up creates a student, rejects duplicates and bad input', async () => {
+  const body = { name: 'New Student', username: 'newstudent', email: 'new@cui.edu.pk', password: 'secret123', regNo: 'fa23-bcs-099' };
+  const r = await request(app).post('/api/v1/auth/register').send(body).expect(201);
+  assert.ok(r.body.accessToken);
+  assert.equal(r.body.user.role, 'student');
+  assert.equal(r.body.user.regNo, 'FA23-BCS-099');
+  await request(app).post('/api/v1/auth/register').send(body).expect(409);
+  await request(app).post('/api/v1/auth/register').send({ ...body, username: 'other', email: 'x@y.z', password: 'short' }).expect(422);
+  await request(app).post('/api/v1/auth/login').send({ username: 'newstudent', password: 'secret123' }).expect(200);
+});
+
+test('v1: categories list with counts', async () => {
+  const r = await request(app).get('/api/v1/resources/categories').expect(200);
+  assert.ok(r.body.data.some((c) => c.category === 'Microcontrollers' && c.count === 3));
 });

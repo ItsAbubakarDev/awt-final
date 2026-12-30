@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import BookingForm from "@/components/dashboard/BookingForm";
 
 const resources = [
-  { id: 1, name: "Arduino Uno R3 Kit", availableQuantity: 12 },
-  { id: 2, name: "VR Headset (Meta Quest 3)", availableQuantity: 0 },
+  { id: 1, name: "Arduino Uno R3 Kit", availableQuantity: 12, category: "Microcontrollers" },
+  { id: 2, name: "VR Headset (Meta Quest 3)", availableQuantity: 0, category: "XR Devices" },
 ];
 
 describe("BookingForm", () => {
@@ -33,6 +33,16 @@ describe("BookingForm", () => {
     await userEvent.type(screen.getByLabelText(/purpose/i), "FYP demo");
     await userEvent.click(screen.getByRole("button", { name: /request loan/i }));
     expect(onSubmit).toHaveBeenCalledWith({ equipmentId: 1, quantity: 2, purpose: "FYP demo" });
+  });
+
+  it("rejects a return date in the past", async () => {
+    const onSubmit = jest.fn();
+    render(<BookingForm resources={resources} onSubmit={onSubmit} />);
+    await userEvent.selectOptions(screen.getByLabelText("Equipment"), "1");
+    await userEvent.type(screen.getByLabelText(/return by/i), "2020-01-01");
+    await userEvent.click(screen.getByRole("button", { name: /request loan/i }));
+    expect(screen.getByText("The return date cannot be in the past.")).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("shows the API's 409 message next to the form", () => {

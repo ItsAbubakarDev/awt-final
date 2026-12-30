@@ -1,15 +1,53 @@
 @import "tailwindcss";
 
+/* Lab-bench palette: cool grey canvas, white surfaces, COMSATS navy ink, one asset-tag yellow. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-ink: #14213d;
-  --color-paper: #f7f5f0;
-  --color-accent: #0f766e;
-  --color-accent-soft: #ccebe6;
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+
+  --color-canvas: #edf0f3;
+  --color-surface: #ffffff;
+  --color-ink: #0f1c2e;
+  --color-muted: #4a5668;
+  --color-line: #d3d9e0;
+  --color-tag: #f4c430;
+  --color-tag-edge: #8a6a00;
+  --color-link: #1d4ab4;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-ok: #17603a;
+  --color-ok-soft: #ddf3e6;
+}
+
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
+  font-feature-settings: "ss02";
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+/* On-loan unit cells: diagonal hatching, like tape over an empty bin. */
+.cell-out {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -26,7 +26,7 @@ export async function proxy(req: NextRequest) {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
     if (!token) {
       const login = new URL("/login", req.url);
-      login.searchParams.set("callbackUrl", pathname);
+      login.searchParams.set("callbackUrl", pathname + req.nextUrl.search);
       log.info({ path: pathname }, "not logged in, redirecting to /login");
       res = NextResponse.redirect(login);
     } else if (isStaff && token.role !== "staff" && token.role !== "admin") {
