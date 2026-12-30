@@ -31,3 +31,13 @@ describe("ResourceCard", () => {
     expect(badge).toHaveClass("text-danger");
   });
 });
+
+import { fmt } from "@/components/dashboard/BookingList";
+
+describe("fmt (loan dates)", () => {
+  it("shows API timestamps in Pakistan time and plain dates unchanged", () => {
+    expect(fmt("2026-12-30 21:50:55")).toBe("31 Dec 2026"); // 02:50 on 31 Dec in PKT (UTC+5)
+    expect(fmt("2027-01-15")).toBe("15 Jan 2027");
+    expect(fmt(null)).toBeNull();
+  });
+});

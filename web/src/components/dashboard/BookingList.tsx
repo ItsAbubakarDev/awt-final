@@ -2,11 +2,16 @@ import Link from "next/link";
 import StatusBadge from "@/components/StatusBadge";
 import type { Booking } from "@/lib/types";
 
-/** API dates are SQLite UTC strings ("2026-12-30 21:50:55") or plain dates ("2027-01-15"). */
+/**
+ * API dates are SQLite UTC timestamps ("2026-12-30 21:50:55") or plain dates ("2027-01-15").
+ * Timestamps are shown in Pakistan time on both server and browser, so SSR and CSR agree.
+ */
 export function fmt(d?: string | null) {
   if (!d) return null;
-  const iso = /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T00:00:00` : d.includes("T") ? d : `${d.replace(" ", "T")}Z`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+  const iso = d.includes("T") ? d : `${d.replace(" ", "T")}Z`;
+  return new Date(iso).toLocaleDateString("en-GB", { ...opts, timeZone: "Asia/Karachi" });
 }
 
 interface Props {
