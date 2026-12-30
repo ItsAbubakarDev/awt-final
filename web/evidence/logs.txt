@@ -28,3 +28,11 @@ HTTP %{http_code}
 " http://localhost:3000/api/health
 {"status":"degraded","uptime":30.963558542,"timestamp":"2026-12-27T16:30:59.401Z","dependencies":{"api":{"status":"down","error":"fetch failed"}}}
 HTTP 503
+
+# Live deployment (Vercel): same request against the production URL
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-054" https://awt-final-xi.vercel.app/api/health
+HTTP/2 200 
+content-type: application/json
+x-correlation-id: exam-FA23-BCS-054
+{"status":"ok","uptime":40.958335747,"timestamp":"2026-12-30T22:21:54.798Z","dependencies":{"api":{"status":"up","latencyMs":457}}}
+# The matching server log lines are in Vercel -> Project -> Logs (filter: exam-FA23-BCS-054).

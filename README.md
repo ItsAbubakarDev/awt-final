@@ -8,8 +8,8 @@ Variant 0 (054 → 4 mod 4 = 0): A = **Lab equipment**, B = **Loan**, 409 = **No
 | [`api/`](api/) | The midterm API (Express 5, SQLite, JWT), extended with the final-term `/api/v1` contract | AWS EC2 (pm2) |
 | [`web/`](web/) | The Next.js 16 frontend (App Router, TypeScript, Tailwind, TanStack Query, NextAuth) | Vercel |
 
-- Live site: _add the Vercel URL_
-- Live health check: _add the Vercel URL_/api/health
+- Live site: https://awt-final-xi.vercel.app
+- Live health check: https://awt-final-xi.vercel.app/api/health
 - API: http://13.214.111.52:4000/api/v1/health
 
 ## Where each exam requirement lives
@@ -26,6 +26,7 @@ Variant 0 (054 → 4 mod 4 = 0): A = **Lab equipment**, B = **Loan**, 409 = **No
 | Q3 component tests | `web/src/__tests__/` |
 | Q3 Playwright E2E | `web/e2e/booking.spec.ts`, `web/playwright.config.ts` |
 | Q3 evidence | `web/evidence/tests.png` |
+| Live screenshots | `web/evidence/screenshots/` |
 | Q4 health check | `web/src/app/api/health/route.ts` |
 | Q4 pino + correlation ID | `web/src/lib/logger.ts`, `web/src/proxy.ts`, `web/evidence/logs.txt` |
 
@@ -60,4 +61,4 @@ Test users: `student1 / pass1234` (student), `staff1 / pass1234` (staff).
    Project Settings → Environment Variables (not committed):
    - `API_BASE_URL` = `http://13.214.111.52:4000/api/v1` (called server-side only, so plain HTTP is fine)
    - `NEXTAUTH_SECRET` = output of `openssl rand -base64 32`
-   - `NEXTAUTH_URL` = `https://<your-project>.vercel.app`
+   - `NEXTAUTH_URL` = `https://awt-final-xi.vercel.app`
