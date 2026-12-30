@@ -26,3 +26,5 @@ What got the scores there:
 - **Best practices**: HTTPS with HSTS, security headers, no console errors.
 - **SEO**: unique title, description and canonical URL on every page, `robots.txt`, `sitemap.xml` with every
   equipment page, Open Graph image, JSON-LD on equipment pages, crawlable links.
+
+The `metrics-*-mobile.png` images show the performance detail (FCP, LCP, TBT, CLS, Speed Index) for the mobile runs.
