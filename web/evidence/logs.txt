@@ -29,10 +29,17 @@ HTTP %{http_code}
 {"status":"degraded","uptime":30.963558542,"timestamp":"2026-12-27T16:30:59.401Z","dependencies":{"api":{"status":"down","error":"fetch failed"}}}
 HTTP 503
 
-# Live deployment (Vercel): same request against the production URL
+# Live deployment (Vercel, region sin1): the same request against the production URL
 $ curl -i -H "x-correlation-id: exam-FA23-BCS-054" https://awt-final-xi.vercel.app/api/health
 HTTP/2 200 
 content-type: application/json
 x-correlation-id: exam-FA23-BCS-054
-{"status":"ok","uptime":40.958335747,"timestamp":"2026-12-30T22:21:54.798Z","dependencies":{"api":{"status":"up","latencyMs":457}}}
-# The matching server log lines are in Vercel -> Project -> Logs (filter: exam-FA23-BCS-054).
+{"status":"ok","uptime":341.673682526,"timestamp":"2026-12-30T22:50:59.610Z","dependencies":{"api":{"status":"up","latencyMs":6}}}
+
+# The web app forwards the correlation id to the booking API, so the API's own access log on AWS EC2
+# (morgan, via pm2) shows the same id for the dependency check made by this request:
+$ ssh ubuntu@13.214.111.52 grep exam-FA23-BCS-054 ~/.pm2/logs/api-out.log
+GET /api/v1/health 200 0.433 ms cid=exam-FA23-BCS-054
+GET /api/v1/health 200 0.278 ms cid=exam-FA23-BCS-054
+
+# The matching web log lines for the live request are in Vercel -> Project -> Logs (search: exam-FA23-BCS-054).
